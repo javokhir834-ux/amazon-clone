@@ -225,7 +225,9 @@ export function buildScene(quality = 'high', seed = 20240, onProgress = () => {}
     { a: [2.2, ARCH.SPRING_Y + 2.4, -21.0], b: [3.0, 5.2, -21.7] },
     { a: [-2.6, ARCH.SPRING_Y + 1.6, 3.4], b: [-3.2, 4.4, 2.6] },
   ];
-  const nChains = Math.max(2, Math.round(chainSpots.length * Q.chains));
+  // Clamp to the number of spots: quality multipliers above 1 would otherwise
+  // index past the end of the list and throw during scene build.
+  const nChains = clamp(Math.round(chainSpots.length * Q.chains), 2, chainSpots.length);
   for (let i = 0; i < nChains; i++) {
     const s = chainSpots[i];
     const path = catenary(s.a, s.b, 1.30, 16);

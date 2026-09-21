@@ -218,28 +218,37 @@ sine).
 
 ## 6. Quality settings
 
-Presets are on keys `1`–`4` and the `quality` URL parameter. They control
-render scale, shadow map size, bloom iterations, SDF voxel sizes for the statues,
-capitals and the figure, statue LOD, cloth iterations, particle counts and
-rubble/chain density.
+There are two tiers of quality, and it matters which is which:
 
-| Preset | Render scale | Shadow map | Statue voxel | Cloth iters | Scene triangles |
+**Runtime** — keys `1`–`4` change these live, with no reload:
+render scale, shadow map size, bloom iterations, cloth solver iterations.
+
+**Load-time (asset) quality** — set only by the `quality` URL parameter, because
+the statues, capitals and the figure are polygonised from SDFs during loading:
+SDF voxel sizes, statue LOD, particle capacities, rubble and chain density.
+Pressing `1`–`4` does **not** re-sculpt the geometry; reload with
+`?quality=low` (etc.) to change it.
+
+| Preset | Render scale | Shadow map | Statue voxel | Cloth iters | Scene triangles (at load) |
 |---|---|---|---|---|---|
-| low | 0.62× | 1024 | 0.072 | 4 | ~0.50 M |
-| medium | 0.80× | 1536 | 0.058 | 5 | ~0.62 M |
-| high | 1.00× | 2048 | 0.044 | 7 | ~0.92 M |
-| ultra | 1.00× | 3072 | 0.034 | 9 | ~1.4 M |
+| low | 0.62x | 1024 | 0.072 | 4 | 0.53 M |
+| medium | 0.80x | 1536 | 0.058 | 5 | 0.67 M |
+| high | 1.00x | 2048 | 0.044 | 7 | 0.99 M |
+| ultra | 1.00x | 3072 | 0.034 | 9 | 1.64 M |
+
+(Totals are measured, scene plus figure plus cloth, not estimated.)
 
 Statues and capitals are instanced, so their cost multiplies by placement count.
 Two LODs are built per statue and instances beyond 13.5 m from the play area take
-the coarse one — this alone cut the medium preset from 1.32 M to 0.62 M triangles.
-
----
+the coarse one — this alone cut the medium preset from 1.32 M to 0.67 M triangles.
 
 ## 7. Performance — measured, not estimated
 
 Measured with `tools/benchmark.mjs`, which forces the GPU to finish (via
 `readPixels`) before timing, so the numbers are not queue-depth illusions.
+The scene was loaded at `quality=low`, then the runtime presets were switched,
+which is why the triangle count is constant across rows — it isolates the cost
+of render scale and shadow resolution.
 
 **Important:** this environment has **no GPU**. Chromium falls back to
 **SwiftShader**, a CPU software rasteriser. These numbers therefore measure
@@ -247,22 +256,23 @@ software rasterisation on 4 cores, not the renderer's behaviour on real hardware
 
 | Preset | Render target | Triangles | Draws | CPU sim | GPU draw | Total | FPS |
 |---|---|---|---|---|---|---|---|
-| low | 794×446 | 527 k | 44 | 1.55 ms | 1174 ms | 1176 ms | 0.85 |
-| medium | 1024×576 | 527 k | 44 | 1.49 ms | 1673 ms | 1674 ms | 0.60 |
-| high | 1280×720 | 527 k | 44 | 2.61 ms | 2405 ms | 2408 ms | 0.42 |
+| low | 794x446 | 531 k | 44 | 2.64 ms | 1367 ms | 1370 ms | 0.73 |
+| medium | 1024x576 | 531 k | 44 | 2.90 ms | 2023 ms | 2026 ms | 0.49 |
+| high | 1280x720 | 531 k | 44 | 3.73 ms | 2859 ms | 2863 ms | 0.35 |
+| ultra | 1280x720 | 531 k | 44 | 4.49 ms | 2918 ms | 2922 ms | 0.34 |
 
 The meaningful result is the split. **CPU simulation — the whole cloth solve,
 skeletal animation, foot IK, sleeve re-sweep and all three particle systems —
-costs 1.5–2.6 ms per frame**, i.e. the simulation side alone would sustain
-380+ fps. The remaining ~99.9% is SwiftShader filling pixels; cost scales with
-resolution (2.6× the pixels → 2.05× the time), which is the signature of a
-fill-rate-bound software rasteriser. On any real GPU the draw cost collapses and
-the scene should run comfortably at high frame rates.
+costs 2.6–4.5 ms per frame**, so the simulation side alone would sustain
+roughly 220–380 fps. The remaining ~99.9% is SwiftShader filling pixels, and it
+scales with resolution (2.6x the pixels -> 2.09x the time), which is the
+signature of a fill-rate-bound software rasteriser. On any real GPU the draw
+cost collapses and the scene should run comfortably at high frame rates.
 
 **This has not been verified on real GPU hardware**, because none was available
 here. Treat the GPU projection as a projection, and the CPU figures as measured.
-
----
+The cloth solver is the largest single CPU cost (~2.9 ms at 760 particles and
+4,370 constraints); dropping to `low` cloth iterations roughly halves it.
 
 ## 8. Honest differences from the brief
 
@@ -347,6 +357,11 @@ PASS  performance overlay is independent of HUD
 
 The two collision results land on their predicted values exactly, which is the
 point of stating the arithmetic in the assertion.
+
+`node tools/build-test.mjs` separately builds all four quality presets in Node
+with no browser. It exists because a single-quality smoke test never exercises
+the other presets: `ultra` used to throw during scene build, since a density
+multiplier above 1.0 indexed past the end of a placement list.
 
 ---
 
