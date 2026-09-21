@@ -1,0 +1,3 @@
+# Raw capture frame sequences are large and regenerable from tools/capture.mjs
+capture/**/frames/
+node_modules/

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Transept</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --ink: #0a0d10;
+    --cold: #7fd3d8;
+    --warm: #ff9a4d;
+    --dim: #6d7c80;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; background: var(--ink); overflow: hidden;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #cfe3e5;
+  }
+  #stage {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: #05070a;
+  }
+  canvas { display: block; background: #05070a; cursor: crosshair; }
+  canvas.locked { cursor: none; }
+
+  #hud {
+    position: fixed; left: 14px; top: 12px; font-size: 12px; line-height: 1.55;
+    text-shadow: 0 1px 3px #000; pointer-events: none; opacity: 0.9;
+  }
+  #hud b { color: var(--cold); font-weight: 600; }
+  #hud .k { color: #eaf6f7; }
+  #perf {
+    position: fixed; right: 14px; top: 12px; font-size: 12px; line-height: 1.5;
+    text-align: right; text-shadow: 0 1px 3px #000; pointer-events: none;
+    display: none; color: var(--cold);
+  }
+  #perf.on { display: block; }
+  #perf .warn { color: var(--warm); }
+  .hidden { display: none !important; }
+
+  #loader {
+    position: fixed; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 18px; background: #05070a; z-index: 50;
+  }
+  #loader h1 {
+    font-size: 15px; letter-spacing: 0.42em; font-weight: 400;
+    margin: 0; color: var(--cold); text-transform: uppercase;
+  }
+  #bar { width: min(340px, 60vw); height: 2px; background: #16242a; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0%; background: var(--cold); transition: width .18s ease; }
+  #stat { font-size: 11px; color: var(--dim); letter-spacing: .16em; min-height: 1.2em; }
+  #err {
+    max-width: 620px; color: var(--warm); font-size: 12px; line-height: 1.6;
+    white-space: pre-wrap; padding: 0 20px;
+  }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas></div>
+
+<div id="hud">
+  <div><b>WASD</b> <span class="k">move</span> &nbsp; <b>Shift</b> <span class="k">slower</span> &nbsp; <b>Mouse</b> <span class="k">look</span> &nbsp; <b>Wheel</b> <span class="k">zoom</span></div>
+  <div><b>C</b> <span class="k">cinematic</span> &nbsp; <b>V</b> <span class="k">vertical / wide</span> &nbsp; <b>H</b> <span class="k">hide HUD (capture)</span></div>
+  <div><b>F3</b> <span class="k">performance</span> &nbsp; <b>1-4</b> <span class="k">quality</span> &nbsp; <b>F</b> <span class="k">free-fly</span> &nbsp; <b>R</b> <span class="k">reset</span></div>
+</div>
+
+<div id="perf"></div>
+
+<div id="loader">
+  <h1>The Long Transept</h1>
+  <div id="bar"><i></i></div>
+  <div id="stat">initialising</div>
+  <div id="err"></div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
