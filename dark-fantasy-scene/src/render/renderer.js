@@ -51,7 +51,9 @@ const MATERIALS = {
   darkStone: { tex: 'stone',  tint: [0.74, 0.80, 0.82], scale: 0.36, metal: 0.0, rough: 1.04, normal: 1.15, triplanar: 1, wet: 1.00 },
   metal:     { tex: 'metal',  tint: [0.90, 0.90, 0.92], scale: 1.70, metal: 0.85, rough: 0.92, normal: 1.25, triplanar: 1, wet: 0.35 },
   fabric:    { tex: 'fabric', tint: [1.78, 1.68, 1.58], scale: 1.45, metal: 0.0, rough: 1.00, normal: 0.34, triplanar: 1, wet: 0.10 },
-  skin:      { tex: 'fabric', tint: [1.85, 1.58, 1.38], scale: 3.20, metal: 0.0, rough: 0.86, normal: 0.35, triplanar: 1, wet: 0.0 },
+  // Weathered, grimed hands. A bright skin tone pops out of the silhouette
+  // under the flame and breaks the figure's dark read.
+  skin:      { tex: 'fabric', tint: [0.92, 0.78, 0.68], scale: 3.20, metal: 0.0, rough: 0.90, normal: 0.35, triplanar: 1, wet: 0.0 },
 };
 
 const STATIC_LAYOUT = [

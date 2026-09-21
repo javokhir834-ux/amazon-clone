@@ -1,0 +1,16 @@
+{
+  "drawCalls": 44,
+  "triangles": 990639,
+  "fps": 0.08276295861024432,
+  "quality": "high",
+  "width": 720,
+  "height": 1280,
+  "sceneStats": {
+    "stoneTris": 161418,
+    "darkTris": 60410,
+    "metalTris": 21060,
+    "instanceTris": 686942,
+    "uniqueTris": 365986
+  },
+  "figureTris": 46230
+}

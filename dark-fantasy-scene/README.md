@@ -292,7 +292,65 @@ here. Treat the GPU projection as a projection, and the CPU figures as measured.
 
 ---
 
-## 9. Asset attribution and licensing
+## 9. What is in `capture/`
+
+Everything here was rendered by `tools/capture.mjs` through headless Chromium in
+this environment, with the HUD hidden. No frame was retouched.
+
+| Path | What |
+|---|---|
+| `capture/wide/*.png` | 1280x720, quality `high` — four points along the cinematic plus a close view of a guardian statue |
+| `capture/vertical/*.png` | 720x1280, quality `high` — the same beats in the reference's vertical framing |
+| `capture/cinematic-vertical.webm` | the full 13 s cinematic, 540x960 at 24 fps, quality `medium` (VP8) |
+| `capture/*/stats.json` | triangle counts and render target for that capture |
+
+The raw frame sequence is gitignored (regenerate with
+`tools/capture.mjs --mode cinematic`, then `tools/encode-video.sh`).
+
+Capture is **offline and deterministic**: frames are produced at a fixed
+timestep via `window.__scene.renderCinematicFrame(t)`, so the result is
+correctly paced at 24 fps no matter how long each frame took to rasterise. On
+this machine each 540x960 frame took about 4.5 s (SwiftShader, plus PNG
+encoding), so the 312-frame cinematic takes roughly 23 minutes to capture here.
+
+Reproduce:
+
+```bash
+python3 tools/serve.py 8099 &
+node tools/capture.mjs --mode stills --quality high --framing vertical \
+  --width 720 --height 1280 --out ./capture/vertical
+node tools/capture.mjs --mode cinematic --quality medium --framing vertical \
+  --width 540 --height 960 --fps 24 --out ./capture/cinematic-vertical
+bash tools/encode-video.sh ./capture/cinematic-vertical/frames \
+  ./capture/cinematic-vertical.mp4 24
+```
+
+---
+
+## 10. Tests
+
+`node tools/functional-test.mjs` drives the built scene in headless Chromium and
+checks the playable claims rather than asserting them. All 10 pass:
+
+```
+PASS  W key moves the figure                     travelled 3.54 m
+PASS  outer wall blocks the figure               stopped at x=7.06 (wall face 7.40, radius 0.34)
+PASS  pier blocks the figure                     stopped 1.53 m from centre (1.19 + 0.34)
+PASS  no ground penetration                      lowest point y=0.0060
+PASS  vertical / widescreen framing              wide 620x349, vertical 244x434
+PASS  quality presets change render scale        low 198x112 ... high 320x180
+PASS  cinematic is 10-15 s                       13s
+PASS  cinematic moves the figure down the passage z 6.0 -> -0.1 -> -6.5
+PASS  HUD toggles for clean capture
+PASS  performance overlay is independent of HUD
+```
+
+The two collision results land on their predicted values exactly, which is the
+point of stating the arithmetic in the assertion.
+
+---
+
+## 11. Asset attribution and licensing
 
 **No third-party assets are used.** Nothing was downloaded, purchased, or
 imported. Every mesh, texture, animation and shader in this project is generated
@@ -312,7 +370,7 @@ in the runtime.
 
 ---
 
-## 10. Layout
+## 12. Layout
 
 ```
 dark-fantasy-scene/
